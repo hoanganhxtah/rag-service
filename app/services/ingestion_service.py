@@ -71,6 +71,14 @@ def _text_splitter():
 
     if ingestion_settings.CHUNK_OVERLAP >= ingestion_settings.CHUNK_SIZE:
         raise ValueError("RAG_INGEST_CHUNK_OVERLAP phải nhỏ hơn CHUNK_SIZE.")
+
+    if embedding_settings.PROVIDER != "local":
+        splitter = RecursiveCharacterTextSplitter(
+            chunk_size=ingestion_settings.CHUNK_SIZE,
+            chunk_overlap=ingestion_settings.CHUNK_OVERLAP,
+        )
+        return splitter, None
+
     if ingestion_settings.CHUNK_SIZE > embedding_settings.MAX_SEQ_LENGTH:
         raise ValueError(
             "RAG_INGEST_CHUNK_SIZE không được vượt "
@@ -194,18 +202,21 @@ def chunk_from_folder(folder: str | None = None) -> tuple[list[Document], int]:
             }],
         )
         for idx, chunk in enumerate(chunks):
-            token_count = len(
-                tokenizer.encode(chunk.page_content, add_special_tokens=True)
-            )
-            if token_count > embedding_settings.MAX_SEQ_LENGTH:
-                raise RuntimeError(
-                    f"Chunk vượt embedding limit sau khi split: "
-                    f"tokens={token_count}, limit={embedding_settings.MAX_SEQ_LENGTH}, "
-                    f"file={file_path.name!r}, chunk={idx}."
-                )
             chunk.metadata["chunk_index"] = idx
             chunk.metadata["id"] = _stable_id(source, idx)
-            chunk.metadata["token_count"] = token_count
+            if tokenizer is not None:
+                token_count = len(
+                    tokenizer.encode(chunk.page_content, add_special_tokens=True)
+                )
+                if token_count > embedding_settings.MAX_SEQ_LENGTH:
+                    raise RuntimeError(
+                        f"Chunk vượt embedding limit sau khi split: "
+                        f"tokens={token_count}, limit={embedding_settings.MAX_SEQ_LENGTH}, "
+                        f"file={file_path.name!r}, chunk={idx}."
+                    )
+                chunk.metadata["token_count"] = token_count
+            else:
+                chunk.metadata["char_count"] = len(chunk.page_content)
 
         all_chunks.extend(chunks)
         processed += 1

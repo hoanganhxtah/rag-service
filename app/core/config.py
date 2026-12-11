@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal, Optional
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings
 
 # Mốc duy nhất cho config và dữ liệu của service. Không phụ thuộc cwd hoặc tên
@@ -123,10 +124,14 @@ class EmbeddingSettings(BaseSettings):
     Attributes
     ----------
     PROVIDER:
-        ``local`` (sentence-transformers) hoặc ``gemini``.
+        ``local`` (sentence-transformers) hoặc ``gemini``, ``cloudflare``, ``nvidia_nim``, ``bedrock``.
     MODEL_NAME:
         Với ``local``: đường dẫn thư mục model hoặc HuggingFace model id.
-        Với ``gemini``: tên model embedding.
+        Với API provider: model id (vd ``@cf/baai/bge-m3``).
+    API_BASE_URL:
+        Base URL của HTTP provider (``cloudflare``, ``nvidia_nim``).
+    API_KEY:
+        Bearer token cho HTTP provider (``bedrock`` dùng IAM Role / AWS SDK).
     OUTPUT_DIMENSION:
         Chỉ dùng cho ``gemini``.
     MAX_SEQ_LENGTH:
@@ -144,13 +149,20 @@ class EmbeddingSettings(BaseSettings):
         Đây là loại bug rất khó truy, nên mặc định là fail-fast.
     """
 
-    PROVIDER: Literal["local", "gemini"] = "local"
+    PROVIDER: Literal["local", "gemini", "cloudflare", "nvidia_nim", "bedrock"] = "local"
     MODEL_NAME: str = "data/models/bge-m3"
+    API_BASE_URL: Optional[str] = None
+    API_KEY: Optional[str] = None
     OUTPUT_DIMENSION: int = 1024
     MAX_SEQ_LENGTH: int = 768
     BATCH_SIZE: int = 1
     DEVICE: Literal["cpu", "cuda", "mps"] = "cpu"
     ALLOW_HF_DOWNLOAD: bool = False
+
+    @field_validator("PROVIDER", mode="before")
+    @classmethod
+    def _normalize_provider(cls, value):
+        return value.strip().lower() if isinstance(value, str) else value
 
     class Config:
         env_prefix = "RAG_EMBEDDING_"
