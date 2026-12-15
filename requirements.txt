@@ -3,30 +3,30 @@
 # Sau khi tách xong, app/requirements.txt không còn cần chúng nữa.
 
 # Web framework + MCP adapter
-fastapi>=0.115.0
-fastapi-mcp>=0.3.0
-uvicorn[standard]>=0.30.0
-pydantic>=2.0
-pydantic-settings>=2.0
-python-dotenv>=1.0.0
+fastapi==0.115.6
+fastapi-mcp==0.4.0
+uvicorn[standard]==0.49.0
+pydantic==2.13.4
+pydantic-settings==2.14.1
+python-dotenv==1.2.2
 
 # Embeddings
-sentence-transformers>=5.0,<6
-transformers>=4.44,<6
+sentence-transformers==5.1.0
+transformers==4.55.2
 torch==2.6.0
 torchvision==0.21.0
-langchain-google-genai          # chỉ cần khi RAG_EMBEDDING_PROVIDER=gemini
+langchain-google-genai==3.2.0          # chỉ cần khi RAG_EMBEDDING_PROVIDER=gemini
 
 # Vector stores
-qdrant-client
-langchain-qdrant
-rank-bm25>=0.2.2,<1
+qdrant-client==1.18.0
+langchain-qdrant==1.1.0
+rank-bm25==0.2.2
 
 # Document ingestion
-langchain-core
-langchain-text-splitters
-docling
-pypdf
-requests>=2.32,<3
-beautifulsoup4>=4.12,<5
-truststore>=0.10,<1
+langchain-core==1.4.7
+langchain-text-splitters==1.1.2
+docling==2.102.1
+pypdf==6.0.0
+requests==2.34.2
+beautifulsoup4==4.12.3
+truststore==0.10.4
