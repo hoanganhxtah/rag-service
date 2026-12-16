@@ -98,6 +98,7 @@ class VectorDBSettings(BaseSettings):
     QDRANT_URL: Optional[str] = None
     QDRANT_PATH: str = "data/runtime/qdrant"
     NUM_RETRIEVAL: int = 5
+    SCORE_THRESHOLD: Optional[float] = None
 
     class Config:
         env_prefix = "RAG_"

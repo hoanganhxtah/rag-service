@@ -120,9 +120,8 @@ def _stable_id(source: str, chunk_index: int) -> str:
     """Id tiền định từ source path + chunk index.
 
     ``source`` phải là đường dẫn TƯƠNG ĐỐI (xem ``_relative_source``) để id ổn
-    định giữa các máy. Cho phép sau này làm upsert/dedupe: ingest lại cùng file
-    sẽ sinh đúng bộ id cũ. Hiện ``add_documents`` chưa dùng id này để dedupe —
-    đó là lý do ``/ingest`` mặc định ``skip_if_not_empty=true``.
+    định giữa các máy, giúp ``QdrantStore.add_documents`` upsert/dedupe khi
+    ingest lại cùng file.
     """
     return hashlib.md5(f"{source}::{chunk_index}".encode()).hexdigest()
 

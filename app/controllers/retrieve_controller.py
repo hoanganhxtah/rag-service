@@ -44,6 +44,7 @@ def retrieve_endpoint(
             bm25,
             query=request.query,
             top_k=request.top_k,
+            score_threshold=request.score_threshold,
         )
     except Exception as exc:  # noqa: BLE001
         _log.exception("retrieve thất bại | query=%r", request.query)

@@ -21,6 +21,15 @@ class RetrieveRequest(BaseModel):
         le=100,
         description="Số document lấy ra. null → dùng mặc định của service.",
     )
+    score_threshold: Optional[float] = Field(
+        None,
+        ge=0.0,
+        le=1.0,
+        description=(
+            "Ngưỡng dense similarity tối thiểu (0..1) để lọc nhiễu trước khi RRF. "
+            "null → dùng RAG_SCORE_THRESHOLD."
+        ),
+    )
 
 
 class IngestRequest(BaseModel):

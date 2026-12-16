@@ -22,12 +22,24 @@ def retrieve(
     bm25: BM25Index,
     query: str,
     top_k: Optional[int] = None,
+    score_threshold: Optional[float] = None,
 ) -> RetrieveResponse:
     final_k = top_k or vectordb_settings.NUM_RETRIEVAL
     candidate_k = max(CANDIDATES, final_k)
+    threshold = (
+        vectordb_settings.SCORE_THRESHOLD
+        if score_threshold is None
+        else score_threshold
+    )
 
     start = time.perf_counter()
     dense_hits = store.search(query, candidate_k)
+    if threshold is not None:
+        dense_hits = [
+            (document, score)
+            for document, score in dense_hits
+            if score >= threshold
+        ]
     bm25_hits = bm25.search(query, candidate_k)
 
     documents = {}

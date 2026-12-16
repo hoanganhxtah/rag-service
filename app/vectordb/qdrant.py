@@ -13,6 +13,7 @@ mode, và code đã sẵn sàng cho việc đó — chỉ cần set env.
 from __future__ import annotations
 
 import logging
+import uuid
 from typing import Optional
 
 from langchain_core.documents import Document
@@ -139,7 +140,13 @@ class QdrantStore:
         if not documents:
             _log.warning("add_documents: danh sách rỗng — không thêm gì.")
             return 0
-        self.vector_store.add_documents(documents)
+        ids = [
+            str(doc.metadata["id"])
+            if doc.metadata and doc.metadata.get("id")
+            else uuid.uuid4().hex
+            for doc in documents
+        ]
+        self.vector_store.add_documents(documents, ids=ids)
         _log.info(
             "Qdrant: đã thêm %d docs | tổng=%d | collection=%s",
             len(documents),
