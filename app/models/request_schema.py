@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class RetrieveRequest(BaseModel):
@@ -15,6 +15,14 @@ class RetrieveRequest(BaseModel):
         min_length=1,
         description="Câu truy vấn cần tìm trong knowledge base",
     )
+
+    @field_validator("query")
+    @classmethod
+    def _strip_non_empty_query(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("query không được chỉ chứa khoảng trắng")
+        return cleaned
     top_k: Optional[int] = Field(
         None,
         ge=1,

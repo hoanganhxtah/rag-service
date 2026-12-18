@@ -12,6 +12,7 @@ background + ``GET /ingest/{job_id}`` là bước nâng cấp hợp lý khi cầ
 from __future__ import annotations
 
 import logging
+import threading
 
 from fastapi import APIRouter, Depends, HTTPException
 
@@ -23,6 +24,7 @@ from ..services.bm25_service import BM25Index
 from ..vectordb.qdrant import QdrantStore
 
 _log = logging.getLogger(__name__)
+_ingest_lock = threading.Lock()
 
 router = APIRouter(tags=["Ingestion"])
 
@@ -42,6 +44,11 @@ def ingest_endpoint(
 
     Chạy đồng bộ — có thể mất vài phút với thư mục nhiều file.
     """
+    if not _ingest_lock.acquire(blocking=False):
+        raise HTTPException(
+            status_code=409,
+            detail="Ingestion đang chạy, vui lòng thử lại sau.",
+        )
     try:
         result = ingestion_service.ingest(
             store,
@@ -54,3 +61,5 @@ def ingest_endpoint(
     except Exception as exc:  # noqa: BLE001
         _log.exception("ingest thất bại | folder=%r", request.folder)
         raise HTTPException(status_code=500, detail=f"Ingestion failed: {exc}")
+    finally:
+        _ingest_lock.release()

@@ -30,8 +30,8 @@ from ..vectordb.qdrant import QdrantStore
 _log = logging.getLogger(__name__)
 
 SUPPORTED_EXTENSIONS = {
-    ".pdf", ".docx", ".doc", ".pptx", ".ppt",
-    ".xlsx", ".xls", ".html", ".htm", ".md",
+    ".pdf", ".docx", ".pptx",
+    ".xlsx", ".html", ".htm", ".md",
     ".txt", ".rst", ".asciidoc", ".adoc",
 }
 
@@ -130,7 +130,11 @@ def _convert_pdf(file_path: Path) -> str:
     from pypdf import PdfReader
 
     reader = PdfReader(str(file_path))
-    text = "\n\n".join(page.extract_text() or "" for page in reader.pages)
+    pages = [page.extract_text() or "" for page in reader.pages]
+    empty_pages = sum(1 for p in pages if not p.strip())
+    if pages and empty_pages == len(pages):
+        _log.warning("pypdf: '%s' không có text (%d trang, có thể là PDF scan)", file_path.name, len(pages))
+    text = "\n\n".join(pages)
     _log.info("pypdf: '%s' → %d chars", file_path.name, len(text))
     return text
 
